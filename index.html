@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>استبيان: نتعرف عليكم</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f7fb;--card:#fff;--tx:#1b2433;--mut:#66738a;--pri:#2563eb;--bd:#dbe2ee;--ok:#15803d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--tx:#e8edf7;--mut:#9aa8c2;--pri:#6b9bff;--bd:#2c3a5a;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--tx:#e8edf7;--mut:#9aa8c2;--pri:#6b9bff;--bd:#2c3a5a;--ok:#4ade80;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.7}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+h1{font-size:1.4rem;margin:0 0 6px}h2{font-size:1.1rem;margin:0 0 4px;color:var(--pri)}.mut{color:var(--mut);font-size:.9rem}
+label.q{display:block;font-weight:600;margin-bottom:6px}.req{color:#dc2626}
+input[type=text],input[type=number],textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.opt{display:flex;align-items:center;gap:8px;padding:6px 0}.sc{display:flex;gap:8px;flex-wrap:wrap}.sc label{border:1px solid var(--bd);border-radius:10px;padding:6px 16px;cursor:pointer}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+.bar{height:6px;background:var(--bd);border-radius:6px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .2s}
+.err{color:#dc2626;font-size:.85rem;display:none}.bad .err{display:block}.bad{outline:2px solid #dc2626;outline-offset:6px;border-radius:6px}
+.hide{display:none}#qr{display:flex;justify-content:center;padding:16px;background:#fff;border-radius:12px;width:max-content;margin:12px auto}
+</style></head>
+<body><div class="wrap">
+<div class="tabs" id="tabs" style="display:none"><button id="t1" class="on">الاستبيان</button><button id="t2">مولّد QR</button></div>
+<section id="p1">
+<div class="card"><h1>نتعرف عليكم</h1><div class="mut">الهدف إننا نجهّز شرح يناسبكم. مفيش إجابات صح أو غلط، وكل الأسئلة اختيارية إلا اللي عليها نجمة. بياناتك بتستخدم لتحسين الشرح بس.</div><div class="bar"><i id="pg"></i></div></div>
+<div id="form"></div>
+<div style="text-align:center"><button class="btn" id="go">إرسال</button></div>
+</section>
+<section id="done" class="hide"><div class="card"><h1>شكراً ليك 🙌</h1><p>ردك اتسجل. إجابتك هتفرق في شكل الشرح الجاي.</p>
+<button class="btn" id="dl">تنزيل ردي CSV</button> <button class="btn" id="again" style="background:var(--mut)">رد جديد</button></div></section>
+<section id="p2" class="hide"><div class="card"><h2>حوّل أي رابط لـ QR</h2><p class="mut">الصق لينك الفورم هنا وخد الصورة وحطها على الشاشة أو الورق.</p>
+<input type="text" id="url" dir="ltr" placeholder="https://forms.gle/..."><div id="qr"></div>
+<div style="text-align:center"><button class="btn" id="sv">تنزيل الصورة</button></div><p class="mut" id="hint"></p></div></section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const Q=[{"sec": "عنك (خفيف وسريع)", "id": "nick", "q": "الاسم أو اسم مستعار (اختياري)", "t": "t", "o": [], "r": 0}, {"sec": "عنك (خفيف وسريع)", "id": "age", "q": "السن", "t": "n", "o": [], "r": 1}, {"sec": "عنك (خفيف وسريع)", "id": "device", "q": "الجهاز المتاح عندك", "t": "c", "o": ["موبايل", "لابتوب", "تابلت", "جهاز مشترك مع حد"], "r": 0}, {"sec": "عنك (خفيف وسريع)", "id": "net", "q": "الإنترنت عندك", "t": "r", "o": ["ثابت", "باقة", "ضعيف", "مفيش"], "r": 0}, {"sec": "عنك (خفيف وسريع)", "id": "lang", "q": "بتفضل المحتوى بأنهي لغة", "t": "r", "o": ["عربي", "إنجليزي", "الاتنين"], "r": 0}, {"sec": "عنك (خفيف وسريع)", "id": "hours", "q": "كام ساعة بتقضيها على الموبايل في اليوم", "t": "r", "o": ["أقل من 2", "من 2 لـ 4", "من 4 لـ 6", "أكتر من 6"], "r": 0}, {"sec": "اللعب والمحتوى", "id": "hook", "q": "إيه اللي بيشدك في اللعبة اللي بتحبها", "t": "c", "o": ["التحدي", "القصة", "الفوز", "التعاون مع صحابي", "البناء والإبداع", "الجمع (collecting)", "المنافسة", "الاستكشاف"], "r": 0}, {"sec": "اللعب والمحتوى", "id": "platforms", "q": "منصات بتقضي عليها وقت", "t": "c", "o": ["YouTube", "TikTok", "Instagram", "Discord", "Twitch", "Facebook", "Snapchat"], "r": 0}, {"sec": "اللعب والمحتوى", "id": "topics", "q": "مجالات المحتوى اللي بتتابعها", "t": "c", "o": ["كورة", "جيمنج", "كوميديا", "ديني", "علوم", "أنمي", "تعليمي", "تكنولوجيا"], "r": 0}, {"sec": "اللعب والمحتوى", "id": "humor", "q": "نوع الدعابة اللي بتحبه", "t": "c", "o": ["ساخرة", "مواقف", "ميمز", "ألغاز وفطنة", "مش بحب"], "r": 0}, {"sec": "اللعب والمحتوى", "id": "audio", "q": "صوت أو محتوى بتسمعه كتير (أغنية / سورة / بودكاست / قناة)", "t": "t", "o": [], "r": 0}, {"sec": "اللعب والمحتوى", "id": "favlink", "q": "لينك أو اسم محتوى ترفيهي أو تعليمي بتحبه", "t": "t", "o": [], "r": 0}, {"sec": "اللعب والمحتوى", "id": "creator", "q": "يوتيوبر أو شخصية بتتعلم منها أو بتحب أسلوبها", "t": "t", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "favgame", "q": "لعبتك المفضلة، وليه بتحبها؟", "t": "l", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "nowgame", "q": "لعبة بتلعبها دلوقتي، إيه اللي بتحبه فيها؟", "t": "l", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "oldgame", "q": "لعبة كنت بتحبها وانت صغير، وليه؟", "t": "l", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "reallife", "q": "ألعاب بتلعبوها مع صحابك برا الموبايل (في الشارع أو المدرسة)، واشرح إزاي بتتلعب", "t": "l", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "cartoon", "q": "كرتونك المفضل في الطفولة، وليه؟", "t": "l", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "movie", "q": "فيلمك أو مسلسلك المفضل، وليه؟", "t": "l", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "joke", "q": "نكتة بتحبها أو بتضحك كل ما تفتكرها", "t": "l", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "meme", "q": "ميم بتحبه (وصفه أو لينك)", "t": "l", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "idea", "q": "لو هتصمم لعبة تتعلم بيها، هتبقى عن إيه؟ اشرح فكرتها وإزاي بتتلعب", "t": "l", "o": [], "r": 0}, {"sec": "شاركنا عالمك (اكتب براحتك)", "id": "me", "q": "حاجة خاصة بيك عايزنا نعرفها: هواية، موهبة، حلم، أي حاجة", "t": "l", "o": [], "r": 0}, {"sec": "طريقة التعلم", "id": "favsub", "q": "أكتر مادة بتحبها", "t": "t", "o": [], "r": 0}, {"sec": "طريقة التعلم", "id": "hardsub", "q": "أصعب مادة بالنسبة لك، وليه؟", "t": "l", "o": [], "r": 0}, {"sec": "طريقة التعلم", "id": "social", "q": "بتفضل تتعلم", "t": "r", "o": ["لوحدي", "مع صاحبي", "في فريق"], "r": 0}, {"sec": "طريقة التعلم", "id": "motiv", "q": "إيه اللي بيحمسك أكتر", "t": "c", "o": ["نقاط", "ترتيب بين الزملاء", "شارات", "جوايز", "قصة", "تحدي زمني", "مفيش"], "r": 0}, {"sec": "طريقة التعلم", "id": "bored", "q": "إيه اللي بيخليك تزهق في الحصة", "t": "c", "o": ["الشرح طويل", "كلام نظري بس", "مفيش تطبيق عملي", "السرعة عالية", "السرعة بطيئة", "غير ذلك"], "r": 0}, {"sec": "طريقة التعلم", "id": "focus", "q": "إمتى بتركز أكتر", "t": "r", "o": ["صبح", "بعد الضهر", "بالليل"], "r": 0}, {"sec": "طريقة التعلم", "id": "eff", "q": "أقدر أتعلم أي حاجة تقنية جديدة لو اتدّيت وقت (1 = مش موافق، 5 = موافق جداً)", "t": "s", "o": [], "r": 0}, {"sec": "التقنية", "id": "excel", "q": "اختار اللي تقدر تعمله في الإكسيل دلوقتي", "t": "c", "o": ["أكتب بيانات في جدول", "SUM / AVERAGE", "IF", "VLOOKUP / XLOOKUP", "Pivot Table", "Chart", "ولا واحدة منهم"], "r": 0}, {"sec": "التقنية", "id": "field", "q": "لو هتختار مجال تقني، هتختار إيه؟", "t": "r", "o": ["ويب", "موبايل", "تحليل بيانات", "AI", "سايبر سيكيورتي", "Game Development", "UI/UX", "Networks", "Robotics / IoT", "فيديو إيديتنج / جرافيك", "لسه مش عارف"], "r": 1}, {"sec": "التقنية", "id": "why", "q": "إيه اللي شدك للمجال ده؟", "t": "r", "o": ["شفت فيديو", "قريب ليا شغال فيه", "الفلوس", "جربت حاجة منه", "مش عارف"], "r": 0}, {"sec": "رسالة ليا", "id": "change", "q": "حاجة واحدة لو اتغيرت في طريقة الشرح هتفرق معاك", "t": "l", "o": [], "r": 0}];const $=id=>document.getElementById(id);
+const ENDPOINT="https://script.google.com/macros/s/AKfycbwc1gr1tq_-82zOihjXnOVsCQM90Zboq-SfrQAFsCAHcPbHQtj3Bh6J5rs7-3LMpXf6Ig/exec";
+if(location.hash==="#qr")$("tabs").style.display="flex";
+const form=$("form");let last="";
+Q.forEach((x,n)=>{
+ if(x.sec!==last){last=x.sec;const h=document.createElement("h2");h.textContent=x.sec;h.style.margin="18px 4px 8px";form.appendChild(h)}
+ const c=document.createElement("div");c.className="card";c.dataset.i=n;
+ const lb=document.createElement("label");lb.className="q";lb.textContent=x.q+(x.r?" ":"");if(x.r){const s=document.createElement("span");s.className="req";s.textContent="*";lb.appendChild(s)}
+ c.appendChild(lb);
+ if(x.t==="t"||x.t==="n"){const i=document.createElement("input");i.type=x.t==="n"?"number":"text";if(x.t==="n"){i.min=5;i.max=80}c.appendChild(i)}
+ else if(x.t==="l"){c.appendChild(document.createElement("textarea")).rows=3}
+ else{const box=document.createElement("div");box.className=x.t==="s"?"sc":"";
+  (x.t==="s"?[1,2,3,4,5]:x.o).forEach(o=>{const l=document.createElement("label");l.className=x.t==="s"?"":"opt";
+   const i=document.createElement("input");i.type=x.t==="c"?"checkbox":"radio";i.name="q"+n;i.value=o;l.appendChild(i);l.appendChild(document.createTextNode(" "+o));box.appendChild(l)});c.appendChild(box)}
+ const e=document.createElement("div");e.className="err";e.textContent="السؤال ده مطلوب";c.appendChild(e);form.appendChild(c)});
+function val(c,x){if(x.t==="c")return [...c.querySelectorAll("input:checked")].map(i=>i.value).join(", ");
+ if(x.t==="r"||x.t==="s"){const i=c.querySelector("input:checked");return i?i.value:""}return c.querySelector("input,textarea").value.trim()}
+function prog(){const cs=[...form.querySelectorAll(".card")];const d=cs.filter(c=>val(c,Q[c.dataset.i])).length;$("pg").style.width=(d/cs.length*100)+"%"}
+form.addEventListener("input",prog);
+let row=[];
+$("go").onclick=async()=>{let ok=true;row=[];
+ form.querySelectorAll(".card").forEach(c=>{const x=Q[c.dataset.i],v=val(c,x);row.push(v);const bad=x.r&&!v;c.classList.toggle("bad",bad);if(bad&&ok){ok=false;c.scrollIntoView({behavior:"smooth",block:"center"})}});
+ if(!ok)return;const b=$("go");b.disabled=true;b.textContent="جاري الإرسال...";
+ try{if(!ENDPOINT.startsWith("https://script.google.com/"))throw new Error("no endpoint");
+  await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({headers:Q.map(x=>x.q),answers:row})});
+  $("p1").classList.add("hide");$("done").classList.remove("hide");window.scrollTo(0,0)}
+ catch(e){alert("حصلت مشكلة في الإرسال، جرّب تاني بعد شوية")}
+ b.disabled=false;b.textContent="إرسال"};
+$("again").onclick=()=>{form.querySelectorAll("input,textarea").forEach(i=>{if(i.type==="checkbox"||i.type==="radio")i.checked=false;else i.value=""});prog();$("done").classList.add("hide");$("p1").classList.remove("hide")};
+const esc=s=>'"'+String(s).replace(/"/g,'""')+'"';
+let dls=null;(async()=>{try{dls=await claude.use("downloads")}catch(e){}if(!dls){$("dl").classList.add("hide");$("sv").classList.add("hide");$("hint").textContent="لتحميل الـ QR: اضغط مطولاً على الصورة واحفظها."}})();
+$("dl").onclick=async()=>{try{await dls.save({filename:"response.csv",data:"\ufeff"+Q.map(x=>esc(x.q)).join(",")+"\n"+row.map(esc).join(",")})}catch(e){}};
+function tab(a){["p1","p2"].forEach((p,i)=>$(p).classList.toggle("hide",i!==a||(a===0&&!$("done").classList.contains("hide")&&false)));$("t1").classList.toggle("on",a===0);$("t2").classList.toggle("on",a===1);if(a===0&&!$("done").classList.contains("hide")){$("p1").classList.add("hide")}}
+$("t1").onclick=()=>tab(0);$("t2").onclick=()=>tab(1);
+let qr=null;$("url").oninput=e=>{const v=e.target.value.trim();$("qr").innerHTML="";qr=null;if(v&&window.QRCode)qr=new QRCode($("qr"),{text:v,width:220,height:220})};
+$("sv").onclick=async()=>{const cv=$("qr").querySelector("canvas");if(!cv||!dls)return;cv.toBlob(async b=>{try{await dls.save({filename:"qr.png",data:b})}catch(e){}})};
+</script></body></html>
